@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<a href="{{ url_for('manager_dashboard') }}">← Dashboard</a>
+<div class="form-panel mt-3" style="max-width:760px">
+<h3>Import Excel</h3>
+<p class="text-secondary">Upload your existing Muthoot Excel workbook. The importer now recognizes common original headings such as <b>CE ID</b>, <b>/</b>, <b>POD DETAILS</b>, <b>Consignee Name</b>, <b>Dispatch to</b> and <b>Consignee Address</b>.</p>
+<div class="demo-box mb-3"><b>Required columns:</b> CE ID, RVL number, Consignee Name and Dispatch to.<br><b>Optional:</b> POD DETAILS and Consignee Address.</div>
+<form method="post" enctype="multipart/form-data"><input class="form-control mb-3" type="file" name="file" accept=".xlsx,.xlsm" required><button class="btn btn-primary">Import consignments</button></form>
+<p class="small text-secondary mt-3 mb-0">Use an .xlsx or .xlsm file. Duplicate CE IDs or RVL numbers are skipped. Import starts each record as Registered; check the courier status separately.</p>
+</div>{% endblock %}

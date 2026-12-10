@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Muthoot Delivery Tracker{% endblock %}
+{% block content %}
+<div class="login-page">
+  <section class="login-layout" aria-label="Sign in to Muthoot Delivery Tracker">
+    <div class="login-story">
+      <div>
+        <span class="brand-symbol" aria-hidden="true">MDT</span>
+        <div class="eyebrow" style="color:#e4c990">Delivery operations</div>
+        <h1>Every handover, clearly accounted for.</h1>
+        <p>One view of courier movement, CE custody, branch delivery, and proof of handover.</p>
+      </div>
+      <div class="login-feature"><span aria-hidden="true">✓</span> A clear custody trail from dispatch to delivery</div>
+    </div>
+    <div class="login-form">
+      <div class="eyebrow">Welcome back</div>
+      <h2>Sign in to continue</h2>
+      <p>Use your tracker account to open your workspace.</p>
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit">Sign in</button>
+      </form>
+      <div class="demo-box">
+        <strong>Demo access</strong><br>
+        Manager: <code>manager / Manager@123</code><br>
+        Consigned CE: <code>ce001 / CE@12345</code>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

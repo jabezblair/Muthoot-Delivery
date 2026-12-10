@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My deliveries · Muthoot Tracker{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">Consigned CE workspace</div>
+    <h1>My deliveries</h1>
+    <p class="page-subtitle">Review assigned consignments, update delivery progress, and submit proof at handover.</p>
+  </div>
+  <span class="status-pill">{{ rows|length }} active record{{ '' if rows|length == 1 else 's' }}</span>
+</section>
+
+{% if reminders %}
+<section class="surface mb-4" aria-labelledby="reminders-title">
+  <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+    <div><div class="eyebrow mb-1">Manager messages</div><h2 class="section-title" id="reminders-title">Reminders for you</h2></div>
+    <span class="status-pill status-warn">{{ reminders|length }} pending</span>
+  </div>
+  <div class="row g-3">
+    {% for r in reminders %}
+    <div class="col-12 col-lg-6">
+      <article class="rounded-3 border p-3 h-100">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><span class="status-pill status-warn">{{ r['reminder_type'] }}</span><span class="small text-muted">{{ r['created_at'] }}</span></div>
+        <p class="mb-3">{{ r['message'] }}</p>
+        <form method="post" action="{{ url_for('ack_reminder', rid=r['id']) }}">
+          <button class="btn btn-sm btn-quiet" type="submit">Acknowledge reminder</button>
+        </form>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="surface p-0" aria-labelledby="assigned-title">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 py-3">
+    <div><h2 class="section-title" id="assigned-title">Assigned consignments</h2><span class="section-hint">Select a record to view details or update its status.</span></div>
+    <span class="table-count">{{ rows|length }} shown</span>
+  </div>
+  <div class="tracker-table-wrap" style="border-radius:0 0 13px 13px;border-left:0;border-right:0;border-bottom:0">
+    <table class="table tracker-table align-middle" style="min-width:850px">
+      <thead><tr><th>CE ID</th><th>RVL</th><th>PRC</th><th>Customer</th><th>Branch</th><th>Status</th><th>Updated</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        {% set state = r['status']|lower %}
+        <tr>
+          <td><a class="record-link" href="{{ url_for('detail', cid=r['id']) }}">{{ r['ce_id'] }}</a></td>
+          <td>{{ r['rvl_code'] }}</td>
+          <td>{{ r['prc_code'] or '—' }}</td>
+          <td>{{ r['customer_name'] }}</td>
+          <td>{{ r['destination_branch'] }}</td>
+          <td><span class="status-pill {% if 'exception' in state or 'pending' in state %}status-alert{% elif 'verified' in state or 'closed' in state %}status-good{% elif 'transit' in state or 'delivery' in state %}status-warn{% endif %}">{{ r['status'] }}</span></td>
+          <td class="text-muted small">{{ r['updated_at'] }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('detail', cid=r['id']) }}">Open</a>
+            {% if not r['assigned_ce'] %}<form method="post" action="{{ url_for('claim', cid=r['id']) }}" class="d-inline"><button class="btn btn-sm btn-gold" type="submit">Claim</button></form>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8"><div class="empty-state"><span class="empty-icon" aria-hidden="true">✓</span><strong class="d-block text-dark">You’re all caught up</strong><span class="small">No consignments are assigned right now.</span></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

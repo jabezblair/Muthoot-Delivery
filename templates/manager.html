@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Delivery overview · Muthoot Tracker{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">Manager workspace</div>
+    <h1>Delivery overview</h1>
+    <p class="page-subtitle">Track consignments, handovers, and proof verification from one place.</p>
+  </div>
+  <div class="page-heading-actions d-flex flex-wrap gap-2">
+    <a class="btn btn-primary px-3" href="{{ url_for('new_consignment') }}">＋ New consignment</a>
+    <a class="btn btn-quiet px-3" href="{{ url_for('import_excel') }}">Import Excel</a>
+    <a class="btn btn-quiet px-3" href="{{ url_for('export_excel') }}">Export</a>
+  </div>
+</section>
+
+<section class="row g-3 mb-4" aria-label="Consignment counts by status">
+  {% for s in statuses %}
+  {% set label = s|lower %}
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="surface metric-card {% if 'exception' in label or 'pending' in label %}metric-attention{% elif 'verified' in label or 'closed' in label %}metric-done{% endif %}">
+      <span class="metric-label">{{ s }}</span>
+      <strong class="metric-value">{{ counts.get(s, 0) }}</strong>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+{% if alerts %}
+<section class="alert-sla p-3 p-md-4 mb-4" aria-labelledby="attention-title">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+    <div>
+      <div class="eyebrow mb-1" style="color:#a14238">Needs attention</div>
+      <h2 class="section-title" id="attention-title">No update in 24 hours</h2>
+    </div>
+    <span class="status-pill status-alert">{{ alerts|length }} record{{ '' if alerts|length == 1 else 's' }}</span>
+  </div>
+  <div class="row g-2">
+    {% for a in alerts %}
+    <div class="col-12 col-xl-6">
+      <a class="d-flex flex-wrap justify-content-between gap-2 rounded-3 border bg-white p-3" href="{{ url_for('detail', cid=a['id']) }}">
+        <span><strong>{{ a['ce_id'] }}</strong><span class="table-secondary-text">{{ a['customer_name'] }} · {{ a['status'] }}</span></span>
+        <span class="small text-muted">Updated {{ a['updated_at'] }}</span>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="toolbar-surface mb-3" aria-label="Search and filter consignments">
+  <form class="row g-3 align-items-end" method="get">
+    <div class="col-12 col-lg-6">
+      <label class="filter-label" for="search-records">Search records</label>
+      <input class="form-control" id="search-records" name="q" value="{{ q }}" placeholder="CE ID, RVL, PRC, customer, branch">
+    </div>
+    <div class="col-8 col-lg-3">
+      <label class="filter-label" for="filter-status">Delivery status</label>
+      <select class="form-select" id="filter-status" name="status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}<option value="{{ s }}" {% if s == selected_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-4 col-lg-3 d-flex gap-2">
+      <button class="btn btn-primary flex-grow-1" type="submit">Apply filters</button>
+      {% if q or selected_status %}<a class="btn btn-quiet" href="{{ url_for('manager_dashboard') }}" aria-label="Clear filters">Clear</a>{% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="surface p-0" aria-labelledby="consignments-title">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 py-3">
+    <div>
+      <h2 class="section-title" id="consignments-title">Consignments</h2>
+      <span class="section-hint">Current delivery register</span>
+    </div>
+    <span class="table-count">{{ rows|length }} shown</span>
+  </div>
+  <div class="tracker-table-wrap" style="border-radius:0 0 13px 13px;border-left:0;border-right:0;border-bottom:0">
+    <table class="table tracker-table align-middle">
+      <thead><tr><th>CE ID</th><th>RVL</th><th>PRC</th><th>Customer</th><th>Branch</th><th>Assigned CE</th><th>Status</th><th>Updated</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        {% set state = r['status']|lower %}
+        <tr>
+          <td><a class="record-link" href="{{ url_for('detail', cid=r['id']) }}">{{ r['ce_id'] }}</a></td>
+          <td>{{ r['rvl_code'] }}</td>
+          <td>{{ r['prc_code'] or '—' }}</td>
+          <td>{{ r['customer_name'] }}</td>
+          <td>{{ r['destination_branch'] }}</td>
+          <td>{{ r['ce_name'] or 'Unassigned' }}</td>
+          <td><span class="status-pill {% if 'exception' in state or 'pending' in state %}status-alert{% elif 'verified' in state or 'closed' in state %}status-good{% elif 'transit' in state or 'delivery' in state %}status-warn{% endif %}">{{ r['status'] }}</span></td>
+          <td class="text-muted small">{{ r['updated_at'] }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('detail', cid=r['id']) }}">Open</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9"><div class="empty-state"><span class="empty-icon" aria-hidden="true">⌕</span><strong class="d-block text-dark">No consignments found</strong><span class="small">Try changing your search or filters.</span></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
